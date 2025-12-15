@@ -17,9 +17,9 @@ class MenuController extends Controller
 
     public function create()
     {
-
-        if (!Auth::check() || Auth::user()->peran->name !== 'kasir') {
-            return redirect('/')->with('error', 'Anda tidak memiliki akses ke halaman ini.');
+        // Hanya Owner atau Admin yang boleh mengelola menu (pengelolaan)
+        if (!Auth::check() || !in_array(Auth::user()->peran->name, ['owner', 'admin'])) {
+            abort(403, 'Anda tidak memiliki akses ke halaman ini.');
         }
 
         $menuk = Kategori::select('id', 'nama')->get();
@@ -29,6 +29,10 @@ class MenuController extends Controller
 
     public function store(Request $request)
     {
+        // Hanya Owner atau Admin yang boleh menyimpan menu
+        if (!Auth::check() || !in_array(Auth::user()->peran->name, ['owner', 'admin'])) {
+            abort(403, 'Anda tidak memiliki akses ke halaman ini.');
+        }
         // Membuat entri baru di tabel Menu
         $menubaru = Menu::create($request->all());
         if ($request->hasFile('foto')) {
@@ -44,9 +48,9 @@ class MenuController extends Controller
 
     public function edit(Request $request, $id)
     {
-
-        if (!Auth::check() || Auth::user()->peran->name !== 'kasir') {
-            return redirect('/')->with('error', 'Anda tidak memiliki akses ke halaman ini.');
+        // Hanya Owner atau Admin yang boleh mengelola menu
+        if (!Auth::check() || !in_array(Auth::user()->peran->name, ['owner', 'admin'])) {
+            abort(403, 'Anda tidak memiliki akses ke halaman ini.');
         }
 
         $menup = Menu::findOrFail($id);
@@ -56,9 +60,9 @@ class MenuController extends Controller
 
     public function update(Request $request, $id)
 {
-
-    if (!Auth::check() || Auth::user()->peran->name !== 'kasir') {
-        return redirect('/')->with('error', 'Anda tidak memiliki akses ke halaman ini.');
+    // Hanya Owner atau Admin yang boleh mengupdate menu
+    if (!Auth::check() || !in_array(Auth::user()->peran->name, ['owner', 'admin'])) {
+        abort(403, 'Anda tidak memiliki akses ke halaman ini.');
     }
 
     $kated = Menu::findOrFail($id);
@@ -69,6 +73,10 @@ class MenuController extends Controller
 
     public function delete(Request $request, $id)
     {
+        // Hanya Owner atau Admin yang boleh menghapus menu
+        if (!Auth::check() || !in_array(Auth::user()->peran->name, ['owner', 'admin'])) {
+            abort(403, 'Anda tidak memiliki akses ke halaman ini.');
+        }
         $kathap = Menu::findOrFail($id);
         $kathap->delete();
         session()->flash('success', 'Menu berhasil dihapus');

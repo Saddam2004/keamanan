@@ -12,8 +12,9 @@ class LaporanController extends Controller
 {
     public function index()
     {
-        if (!Auth::check() || Auth::user()->peran->name !== 'kasir') {
-            return redirect('/')->with('error', 'Anda tidak memiliki akses ke halaman ini.');
+        // Hanya Owner atau Admin yang bisa mengakses laporan (pengelolaan)
+        if (!Auth::check() || !in_array(Auth::user()->peran->name, ['owner', 'admin'])) {
+            abort(403, 'Anda tidak memiliki akses ke halaman ini.');
         }
         $laporan = Laporan::all();
         return view('/laporan', ['lapor' => $laporan]);
@@ -28,6 +29,11 @@ class LaporanController extends Controller
         'namapemesan' => 'required|string',
     ]);
 
+    // Hanya Owner atau Admin yang boleh menyimpan laporan
+    if (!Auth::check() || !in_array(Auth::user()->peran->name, ['owner', 'admin'])) {
+        abort(403, 'Anda tidak memiliki akses ke halaman ini.');
+    }
+
     // Simpan data ke tabel laporan
     Laporan::create([
         'daftarpesanan' => $request->daftarpesanan,
@@ -41,18 +47,14 @@ class LaporanController extends Controller
 
 
     public function exportPdf() {
-
-        if (!Auth::check() || Auth::user()->peran->name !== 'kasir') {
-            return redirect('/')->with('error', 'Anda tidak memiliki akses ke halaman ini.');
+        // Hanya Owner atau Admin yang bisa export laporan
+        if (!Auth::check() || !in_array(Auth::user()->peran->name, ['owner', 'admin'])) {
+            abort(403, 'Anda tidak memiliki akses ke halaman ini.');
         }
 
         $data = Laporan::all();
         $pdf = Pdf::loadView('pdf.export-laporan', ['export' => $data]);
         return $pdf->download('export-laporan-' . Carbon::now()->timestamp . '.pdf');
     }
-
-    public function exportExcel(){
-        
-    }
-
 }
+

@@ -101,12 +101,12 @@
 
     <div class="sidebar" id="sidebar">
         <div class="sidebar-header">
-            <img src="storage/foto/kopyright.jpg" alt="Logo">
+            <img src="foto/kopy.jpg" alt="Logo">
         </div>
         <ul class="sidebar-menu">
             <li><a href="/" class="{{ Request::is('/') ? 'active' : '' }}"><i class="fas fa-home"></i> <span>Home</span></a></li>
 
-            @if(Auth::check() && Auth::user()->peran->name === 'kasir')
+            @if(Auth::check() && in_array(Auth::user()->peran->name, ['owner', 'admin']))
     <li><a href="/pengelolaan" class="{{ Request::is('pengelolaan') ? 'active' : '' }}"><i class="fas fa-clipboard-list"></i> <span>Pengelolaan</span></a></li>
 @endif
 
@@ -114,13 +114,19 @@
 
             <li><a href="/menu" class="{{ Request::is('menu') ? 'active' : '' }}"><i class="fas fa-utensils"></i> <span>Daftar Menu</span></a></li>
             <li>
-                @if(Auth::check() && Auth::user()->peran->name === 'kasir')
+                @if(Auth::check() && in_array(Auth::user()->peran->name, ['owner','kasir']))
     <a href="/pesanan" class="{{ Request::is('pesanan') ? 'active' : '' }}">
-        <i class="fas fa-shopping-cart"></i> 
+        <i class="fas fa-shopping-cart"></i>
         <span>Pesanan</span>
         <span class="badge bg-danger" id="pesananBadge" style="display: none;">0</span>
     </a>
 @endif
+
+            @if(Auth::check() && in_array(Auth::user()->peran->name, ['owner','admin']))
+            <li><a href="/debug/time" class="{{ Request::is('debug/time') ? 'active' : '' }}"><i class="fas fa-clock"></i> <span>Debug Time</span></a></li>
+            <li><a href="{{ route('activity-logs.index') }}" class="{{ Request::is('activity-logs*') ? 'active' : '' }}"><i class="fas fa-history"></i> <span>Log Perubahan</span></a></li>
+            <li><a href="{{ route('login-logs.index') }}" class="{{ Request::is('login-logs*') ? 'active' : '' }}"><i class="fas fa-sign-in-alt"></i> <span>Info Login</span></a></li>
+            @endif
 
             <li><a href="/logout"><i class="fas fa-sign-out-alt"></i> <span>Logout</span></a></li>
         </ul>

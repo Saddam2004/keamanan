@@ -64,3 +64,11 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## Project-specific Notes
+
+- Working hours for roles `kasir` and `pelanggan` are configurable via `.env`:
+	- `WORK_START` (default `09:00`)
+	- `WORK_END` (default `17:00`)
+
+The middleware `App\Http\Middleware\WorkingHours` enforces these hours; owners/admins are not restricted.
